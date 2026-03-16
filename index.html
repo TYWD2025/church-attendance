@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Church Attendance</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#ffffff;--bg2:#f5f5f4;--bg3:#eeede8;
+  --tx:#1a1a1a;--tx2:#6b6b68;
+  --bd:rgba(0,0,0,0.12);--bd2:rgba(0,0,0,0.22);
+  --rm:8px;--rl:12px;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --green:#1D9E75;--green-bg:#E1F5EE;--green-tx:#0F6E56;
+  --red:#E24B4A;--red-bg:#FCEBEB;--red-tx:#A32D2D;
+  --amber-bg:#FAEEDA;--amber-tx:#854F0B;
+  --blue-bg:#E6F1FB;--blue-tx:#185FA5;
+  --coral-bg:#FAECE7;--coral-tx:#993C1D;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1e1e1c;--bg2:#2a2a28;--bg3:#161614;
+  --tx:#f0efea;--tx2:#9a9994;
+  --bd:rgba(255,255,255,0.1);--bd2:rgba(255,255,255,0.18);
+}}
+body{font-family:var(--font);background:var(--bg3);color:var(--tx);min-height:100vh;}
+.view{display:none;}
+.view.active{display:block;}
+#login-view{min-height:100vh;display:none;align-items:center;justify-content:center;padding:1rem;}
+#login-view.active{display:flex;}
+.login-box{background:var(--bg);border:0.5px solid var(--bd);border-radius:var(--rl);padding:2rem;width:100%;max-width:380px;}
+.login-logo{width:52px;height:52px;border-radius:50%;background:var(--green-bg);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;}
+.login-title{text-align:center;font-size:18px;font-weight:500;margin-bottom:4px;color:var(--tx);}
+.login-sub{text-align:center;font-size:13px;color:var(--tx2);margin-bottom:1.5rem;}
+#public-view{min-height:100vh;display:none;align-items:flex-start;justify-content:center;padding:1.5rem 1rem;}
+#public-view.active{display:flex;}
+.public-wrap{width:100%;max-width:580px;}
+.public-header{text-align:center;margin-bottom:2rem;}
+.public-logo{width:56px;height:56px;border-radius:50%;background:var(--green-bg);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;}
+.pub-tabs{display:flex;gap:0;margin-bottom:1.5rem;border-bottom:0.5px solid var(--bd);overflow-x:auto;}
+.pub-tab{padding:9px 18px;font-size:14px;cursor:pointer;background:none;border:none;border-bottom:2px solid transparent;color:var(--tx2);font-family:var(--font);transition:all .15s;margin-bottom:-1px;white-space:nowrap;}
+.pub-tab.active{color:var(--green);border-bottom-color:var(--green);font-weight:500;}
+.pub-page{display:none;}
+.pub-page.active{display:block;}
+#admin-view.active{display:block;}
+.app{max-width:980px;margin:0 auto;padding:1.5rem 1rem;}
+.header{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:0.5px solid var(--bd);}
+.header-icon{width:44px;height:44px;border-radius:50%;background:var(--green-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.header-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.admin-badge{background:var(--green-bg);color:var(--green-tx);font-size:12px;font-weight:500;padding:3px 10px;border-radius:20px;}
+.nav{display:flex;gap:6px;margin-bottom:1.5rem;flex-wrap:wrap;}
+.nav-btn{padding:8px 16px;border:0.5px solid var(--bd2);border-radius:var(--rm);background:var(--bg);color:var(--tx);cursor:pointer;font-size:14px;font-weight:400;transition:all .15s;font-family:var(--font);}
+.nav-btn:hover{background:var(--bg2);}
+.nav-btn.active{background:var(--green);color:#fff;border-color:var(--green);font-weight:500;}
+.page{display:none;}
+.page.active{display:block;}
+.section-title{font-size:18px;font-weight:500;color:var(--tx);margin-bottom:4px;}
+.section-sub{font-size:14px;color:var(--tx2);margin-bottom:1.5rem;}
+.section-label{font-size:11px;font-weight:500;text-transform:uppercase;letter-spacing:.05em;color:var(--tx2);margin-bottom:1rem;}
+.card{background:var(--bg);border:0.5px solid var(--bd);border-radius:var(--rl);padding:1.25rem;margin-bottom:12px;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.form-grid.three{grid-template-columns:1fr 1fr 1fr;}
+.form-full{grid-column:1/-1;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group label{font-size:13px;color:var(--tx2);}
+.req{color:#D85A30;}
+.form-group input,.form-group select,.form-group textarea{font-family:var(--font);font-size:14px;padding:8px 12px;border:0.5px solid var(--bd2);border-radius:var(--rm);background:var(--bg);color:var(--tx);outline:none;transition:border-color .15s;}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--green);box-shadow:0 0 0 2px rgba(29,158,117,.12);}
+.form-group textarea{resize:vertical;min-height:72px;}
+.btn-primary{background:var(--green);color:#fff;border:none;padding:10px 24px;border-radius:var(--rm);font-size:14px;font-weight:500;cursor:pointer;transition:opacity .15s;font-family:var(--font);}
+.btn-primary:hover{opacity:.88;}
+.btn-secondary{background:var(--bg);color:var(--tx);border:0.5px solid var(--bd2);padding:10px 24px;border-radius:var(--rm);font-size:14px;cursor:pointer;font-family:var(--font);}
+.btn-secondary:hover{background:var(--bg2);}
+.btn-danger{background:var(--red);color:#fff;border:none;padding:7px 14px;border-radius:var(--rm);font-size:13px;cursor:pointer;font-family:var(--font);}
+.btn-sm{padding:5px 12px!important;font-size:12px!important;}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500;}
+.badge-adult{background:var(--blue-bg);color:var(--blue-tx);}
+.badge-youth{background:var(--green-bg);color:var(--green-tx);}
+.badge-cadets{background:var(--amber-bg);color:var(--amber-tx);}
+.badge-visitor{background:var(--coral-bg);color:var(--coral-tx);}
+.badge-present{background:#EAF3DE;color:#3B6D11;}
+.success-msg{background:var(--green-bg);color:var(--green-tx);border-radius:var(--rm);padding:10px 14px;font-size:14px;margin-bottom:1rem;}
+.error-msg{background:var(--red-bg);color:var(--red-tx);border-radius:var(--rm);padding:10px 14px;font-size:14px;margin-bottom:1rem;}
+.avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;flex-shrink:0;}
+.av-green{background:var(--green-bg);color:var(--green-tx);}
+.av-blue{background:var(--blue-bg);color:var(--blue-tx);}
+.av-amber{background:var(--amber-bg);color:var(--amber-tx);}
+.av-coral{background:var(--coral-bg);color:var(--coral-tx);}
+.member-row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:0.5px solid var(--bd);}
+.member-row:last-child{border-bottom:none;}
+.log-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:0.5px solid var(--bd);font-size:13px;}
+.log-row:last-child{border-bottom:none;}
+.search-bar{width:100%;margin-bottom:1rem;font-size:14px;padding:8px 12px;border:0.5px solid var(--bd2);border-radius:var(--rm);background:var(--bg);color:var(--tx);font-family:var(--font);outline:none;}
+.search-bar:focus{border-color:var(--green);}
+.tab-row{display:flex;gap:4px;margin-bottom:1rem;flex-wrap:wrap;}
+.tab{padding:6px 14px;border:0.5px solid var(--bd);border-radius:20px;font-size:13px;cursor:pointer;background:transparent;color:var(--tx2);font-family:var(--font);}
+.tab.active{background:var(--bg2);color:var(--tx);font-weight:500;border-color:var(--bd2);}
+.link-box{background:var(--bg2);border-radius:var(--rm);padding:10px 14px;font-size:13px;color:var(--tx2);word-break:break-all;margin:8px 0;}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:1.5rem;}
+.stat-card{background:var(--bg2);border-radius:var(--rm);padding:1rem;}
+.stat-label{font-size:13px;color:var(--tx2);margin-bottom:4px;}
+.stat-value{font-size:24px;font-weight:500;color:var(--tx);}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:200;padding:1rem;}
+.modal{background:var(--bg);border-radius:var(--rl);border:0.5px solid var(--bd);padding:1.5rem;max-width:500px;width:100%;max-height:90vh;overflow-y:auto;}
+.modal-title{font-size:16px;font-weight:500;margin-bottom:1rem;color:var(--tx);}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem;}
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;}
+.qr-card{background:var(--bg);border:0.5px solid var(--bd);border-radius:var(--rl);padding:1.5rem;text-align:center;}
+.qr-canvas-box{width:160px;height:160px;background:#fff;border:0.5px solid var(--bd);border-radius:var(--rm);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;}
+.dashed-scan{border:0.5px dashed var(--bd2);border-radius:var(--rm);padding:2rem;text-align:center;color:var(--tx2);font-size:14px;margin-bottom:12px;}
+.success-screen{text-align:center;padding:2rem 1rem;}
+.success-icon{width:64px;height:64px;border-radius:50%;background:var(--green-bg);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;}
+.success-screen h2{font-size:20px;font-weight:500;color:var(--tx);margin-bottom:8px;}
+.success-screen p{font-size:14px;color:var(--tx2);}
+@media(max-width:600px){.form-grid,.form-grid.three{grid-template-columns:1fr;}.stats-grid{grid-template-columns:1fr 1fr;}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-view" class="view">
+  <div class="login-box">
+    <div class="login-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </div>
+    <div class="login-title">Admin Login</div>
+    <div class="login-sub">Enter credentials to access church records</div>
+    <div id="login-msg"></div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>Username</label>
+      <input type="text" id="login-user" placeholder="admin" autocomplete="username">
+    </div>
+    <div class="form-group" style="margin-bottom:1.25rem;">
+      <label>Password</label>
+      <input type="password" id="login-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="btn-primary" style="width:100%;" onclick="doLogin()">Sign in</button>
+    <div style="margin-top:.75rem;text-align:center;font-size:12px;color:var(--tx2);">Default: <code>admin</code> / <code>church2024</code> — change in Settings</div>
+    <div style="margin-top:1.25rem;border-top:0.5px solid var(--bd);padding-top:1rem;">
+      <div style="font-size:12px;color:var(--tx2);text-align:center;margin-bottom:10px;">Public pages (no login required)</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;">
+        <button class="btn-secondary btn-sm" onclick="gotoPublic('register')">Member registration</button>
+        <button class="btn-secondary btn-sm" onclick="gotoPublic('visitor')">Visitor registration</button>
+        <button class="btn-secondary btn-sm" onclick="gotoPublic('checkin')">Attendance check-in</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PUBLIC -->
+<div id="public-view" class="view">
+  <div class="public-wrap">
+    <div class="public-header">
+      <div class="public-logo">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <div style="font-size:20px;font-weight:500;color:var(--tx);">Church Attendance</div>
+      <div style="font-size:13px;color:var(--tx2);margin-top:4px;" id="pub-date"></div>
+    </div>
+
+    <div class="pub-tabs">
+      <button class="pub-tab" id="ptab-register" onclick="setPubTab('register')">Member Registration</button>
+      <button class="pub-tab" id="ptab-visitor" onclick="setPubTab('visitor')">Visitor Registration</button>
+      <button class="pub-tab" id="ptab-checkin" onclick="setPubTab('checkin')">Attendance Check-in</button>
+    </div>
+
+    <!-- PUBLIC: Member Register -->
+    <div id="pub-register" class="pub-page">
+      <div id="pub-reg-success" style="display:none;" class="success-screen">
+        <div class="success-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <h2>Registration complete!</h2>
+        <p id="pub-reg-msg2"></p>
+        <button class="btn-primary" style="margin-top:1.25rem;" onclick="resetPubReg()">Register another person</button>
+      </div>
+      <div id="pub-reg-form">
+        <div id="pub-reg-msg"></div>
+        <div class="card">
+          <div class="section-label">Personal information</div>
+          <div class="form-grid three">
+            <div class="form-group"><label>First name <span class="req">*</span></label><input type="text" id="pr-first" placeholder="Juan"></div>
+            <div class="form-group"><label>Middle name</label><input type="text" id="pr-middle" placeholder="Santos"></div>
+            <div class="form-group"><label>Last name <span class="req">*</span></label><input type="text" id="pr-last" placeholder="dela Cruz"></div>
+          </div>
+          <div class="form-grid" style="margin-top:12px;">
+            <div class="form-group"><label>Date of birth <span class="req">*</span></label><input type="date" id="pr-dob"></div>
+            <div class="form-group"><label>Department <span class="req">*</span></label>
+              <select id="pr-dept"><option value="">— select —</option><option value="Adult">Adult</option><option value="Youth">Youth</option><option value="Cadets">Cadets</option></select>
+            </div>
+            <div class="form-group"><label>Phone / mobile</label><input type="tel" id="pr-phone" placeholder="+63 917 000 0000"></div>
+            <div class="form-group"><label>Email address</label><input type="email" id="pr-email" placeholder="juan@email.com"></div>
+          </div>
+          <div style="margin-top:1.25rem;"><button class="btn-primary" onclick="pubRegMember()">Submit registration</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PUBLIC: Visitor Register -->
+    <div id="pub-visitor" class="pub-page">
+      <div id="pub-vis-success" style="display:none;" class="success-screen">
+        <div class="success-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg></div>
+        <h2>Welcome!</h2>
+        <p id="pub-vis-msg2"></p>
+        <button class="btn-primary" style="margin-top:1.25rem;" onclick="resetPubVis()">Register another visitor</button>
+      </div>
+      <div id="pub-vis-form">
+        <div id="pub-vis-linked" style="display:none;" class="success-msg"></div>
+        <div id="pub-vis-msg"></div>
+        <div class="card">
+          <div class="section-label">Visitor information</div>
+          <div class="form-grid three">
+            <div class="form-group"><label>First name <span class="req">*</span></label><input type="text" id="pv-first" placeholder="Maria"></div>
+            <div class="form-group"><label>Middle name</label><input type="text" id="pv-middle" placeholder="Cruz"></div>
+            <div class="form-group"><label>Last name <span class="req">*</span></label><input type="text" id="pv-last" placeholder="Reyes"></div>
+          </div>
+          <div class="form-grid" style="margin-top:12px;">
+            <div class="form-group"><label>Date of birth <span class="req">*</span></label><input type="date" id="pv-dob"></div>
+            <div class="form-group"><label>Phone / mobile <span class="req">*</span></label><input type="tel" id="pv-phone" placeholder="+63 917 000 0000"></div>
+            <div class="form-group form-full"><label>Email address <span class="req">*</span></label><input type="email" id="pv-email" placeholder="maria@email.com"></div>
+            <div class="form-group form-full"><label>Address <span class="req">*</span></label><textarea id="pv-address" placeholder="House no., Street, Barangay, City, Province"></textarea></div>
+          </div>
+          <div class="form-group" style="margin-top:12px;"><label>Invited by (member)</label><select id="pv-invited"><option value="">— none / walk-in —</option></select></div>
+          <div style="margin-top:1.25rem;"><button class="btn-primary" onclick="pubRegVisitor()">Submit registration</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PUBLIC: Check-in -->
+    <div id="pub-checkin" class="pub-page">
+      <div id="pub-ci-msg"></div>
+      <div class="card">
+        <div class="section-label">Enter your ID or scan QR code</div>
+        <div class="dashed-scan">Point your camera at your personal QR code to check in automatically.</div>
+        <div class="form-group">
+          <label>Or type your member / visitor ID</label>
+          <div style="display:flex;gap:8px;"><input type="text" id="pub-qr-input" placeholder="e.g. MBR-001 or VIS-001" style="flex:1;text-transform:uppercase;" onkeydown="if(event.key==='Enter')pubCheckIn()"><button class="btn-primary" onclick="pubCheckIn()">Check in</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-label">Search by name</div>
+        <input type="text" class="search-bar" id="pub-search" placeholder="Type your name..." oninput="renderPubList()">
+        <div id="pub-checkin-list" style="max-height:300px;overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:2rem;padding-bottom:2rem;">
+      <button class="btn-secondary btn-sm" onclick="showLogin()">Admin login</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin-view" class="view">
+  <div class="app">
+    <div class="header">
+      <div class="header-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0F6E56" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      </div>
+      <div><div style="font-size:16px;font-weight:500;color:var(--tx);">Church Attendance</div><div style="font-size:12px;color:var(--tx2);" id="service-date"></div></div>
+      <div class="header-right">
+        <span class="admin-badge">Admin</span>
+        <button class="btn-secondary btn-sm" onclick="adminLogout()">Sign out</button>
+      </div>
+    </div>
+    <div class="nav">
+      <button class="nav-btn active" onclick="showPage('dashboard')">Dashboard</button>
+      <button class="nav-btn" onclick="showPage('members')">Members</button>
+      <button class="nav-btn" onclick="showPage('attendance')">Attendance Log</button>
+      <button class="nav-btn" onclick="showPage('checkin')">Manual Check-in</button>
+      <button class="nav-btn" onclick="showPage('qrcodes')">QR Codes</button>
+      <button class="nav-btn" onclick="showPage('datatools')">Data &amp; Backup</button>
+      <button class="nav-btn" onclick="showPage('settings')">Settings</button>
+      <button class="nav-btn" onclick="showPage('sharing')">How to Share</button>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="page-dashboard" class="page active">
+      <div class="stats-grid" id="stats-grid"></div>
+      <div class="card">
+        <div style="font-size:15px;font-weight:500;margin-bottom:1rem;color:var(--tx);">Today's attendance</div>
+        <div id="today-log" style="max-height:360px;overflow-y:auto;"></div>
+      </div>
+    </div>
+
+    <!-- Members -->
+    <div id="page-members" class="page">
+      <div class="section-title">Members &amp; visitors</div>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:1rem;flex-wrap:wrap;">
+        <input type="text" class="search-bar" id="member-search" style="margin:0;flex:1;min-width:180px;" placeholder="Search name, email, phone..." oninput="renderMemberList()">
+        <div class="tab-row" style="margin:0;">
+          <button class="tab active" id="tab-all" onclick="setMemberTab('all')">All</button>
+          <button class="tab" id="tab-member" onclick="setMemberTab('member')">Members</button>
+          <button class="tab" id="tab-visitor" onclick="setMemberTab('visitor')">Visitors</button>
+        </div>
+      </div>
+      <div id="member-list"></div>
+    </div>
+
+    <!-- Attendance Log -->
+    <div id="page-attendance" class="page">
+      <div class="section-title">Attendance log</div>
+      <div class="section-sub">Full history of all check-ins</div>
+      <div id="att-log-list"></div>
+    </div>
+
+    <!-- Manual Check-in -->
+    <div id="page-checkin" class="page">
+      <div class="section-title">Manual check-in</div>
+      <div class="section-sub">Admin-only direct check-in</div>
+      <div class="card">
+        <div class="section-label">Enter ID</div>
+        <div style="display:flex;gap:8px;"><input type="text" id="qr-input" placeholder="MBR-001 or VIS-001" style="flex:1;"><button class="btn-primary" onclick="checkInByQR()">Check in</button></div>
+      </div>
+      <div class="card">
+        <div class="section-label">Search by name</div>
+        <input type="text" class="search-bar" id="checkin-search" placeholder="Search name..." oninput="renderCheckinList()">
+        <div id="checkin-list" style="max-height:320px;overflow-y:auto;"></div>
+      </div>
+      <div id="checkin-msg" style="margin-top:1rem;"></div>
+    </div>
+
+    <!-- QR Codes -->
+    <div id="page-qrcodes" class="page">
+      <div class="section-title">Public QR codes</div>
+      <div class="section-sub">Print or display these for members and visitors to scan with their phones</div>
+      <div class="qr-grid" id="qr-grid"></div>
+    </div>
+
+    <!-- Data & Backup -->
+    <div id="page-datatools" class="page">
+      <div class="section-title">Data &amp; Backup</div>
+      <div class="section-sub">Export, import, and manage church data</div>
+      <div class="card">
+        <div class="section-label">Export data</div>
+        <p style="font-size:14px;color:var(--tx2);margin-bottom:1rem;">Download records to back up or transfer to another device.</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-primary" onclick="exportJSON()">Download backup (JSON)</button>
+          <button class="btn-secondary" onclick="exportCSV('members')">Members (CSV)</button>
+          <button class="btn-secondary" onclick="exportCSV('visitors')">Visitors (CSV)</button>
+          <button class="btn-secondary" onclick="exportCSV('attendance')">Attendance (CSV)</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="section-label">Import / restore</div>
+        <p style="font-size:14px;color:var(--tx2);margin-bottom:1rem;">Restore from JSON backup. <strong style="color:#D85A30;">Replaces all current data.</strong></p>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="file" id="import-file" accept=".json" style="font-size:13px;color:var(--tx2);">
+          <button class="btn-primary" onclick="importJSON()">Restore backup</button>
+        </div>
+        <div id="import-msg" style="margin-top:10px;"></div>
+      </div>
+      <div class="card">
+        <div class="section-label">Summary</div>
+        <div id="db-summary" style="font-size:14px;color:var(--tx2);line-height:2.2;"></div>
+      </div>
+      <div class="card" style="border-color:rgba(226,75,74,.3);">
+        <div class="section-label" style="color:var(--red-tx);">Danger zone</div>
+        <p style="font-size:14px;color:var(--tx2);margin-bottom:1rem;">Permanently delete all data. Export a backup first!</p>
+        <button class="btn-danger" onclick="clearAllData()">Delete all data</button>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div id="page-settings" class="page">
+      <div class="section-title">Settings</div>
+      <div class="section-sub">Manage admin credentials</div>
+      <div class="card">
+        <div class="section-label">Change password</div>
+        <div id="settings-msg"></div>
+        <div class="form-grid" style="max-width:480px;">
+          <div class="form-group form-full"><label>Current password</label><input type="password" id="s-cur" placeholder="••••••••"></div>
+          <div class="form-group"><label>New password</label><input type="password" id="s-new" placeholder="min. 6 chars"></div>
+          <div class="form-group"><label>Confirm new password</label><input type="password" id="s-confirm" placeholder="repeat"></div>
+        </div>
+        <div style="margin-top:1rem;"><button class="btn-primary" onclick="changePassword()">Update password</button></div>
+      </div>
+      <div class="card">
+        <div class="section-label">Change username</div>
+        <div id="settings-user-msg"></div>
+        <div class="form-grid" style="max-width:480px;">
+          <div class="form-group"><label>Current password</label><input type="password" id="s-upw" placeholder="••••••••"></div>
+          <div class="form-group"><label>New username</label><input type="text" id="s-uname" placeholder="new username"></div>
+        </div>
+        <div style="margin-top:1rem;"><button class="btn-primary" onclick="changeUsername()">Update username</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+    <!-- Sharing Guide -->
+    <div id="page-sharing" class="page">
+      <div class="section-title">How to share this app</div>
+      <div class="section-sub">Options to make this accessible to everyone in your church</div>
+
+      <div class="card" style="border-left:3px solid var(--green);border-radius:0 var(--rl) var(--rl) 0;">
+        <div class="section-label" style="color:var(--green-tx);">⭐ Recommended — Netlify Drop (free, permanent)</div>
+        <p style="font-size:14px;color:var(--tx);margin-bottom:12px;">Host this file online for free in under 2 minutes. Anyone with a phone can access it from anywhere.</p>
+        <ol style="font-size:14px;color:var(--tx2);line-height:2.2;padding-left:1.25rem;">
+          <li>Go to <strong style="color:var(--tx);">netlify.com/drop</strong> on your computer</li>
+          <li>Drag and drop your <code>church_attendance.html</code> file onto the page</li>
+          <li>Netlify gives you a free link like <code>https://amazing-church-abc123.netlify.app</code></li>
+          <li>Share that link — or generate QR codes from the <strong style="color:var(--tx);">QR Codes</strong> tab</li>
+          <li>To update the app later: re-drag the new file to the same Netlify project</li>
+        </ol>
+        <div style="margin-top:12px;background:var(--green-bg);border-radius:var(--rm);padding:10px 14px;font-size:13px;color:var(--green-tx);">Data is stored per-device in the browser. Use <strong>Data &amp; Backup → Export JSON</strong> to move data between devices.</div>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Option 2 — GitHub Pages (free, permanent)</div>
+        <ol style="font-size:14px;color:var(--tx2);line-height:2.2;padding-left:1.25rem;">
+          <li>Create a free account at <strong style="color:var(--tx);">github.com</strong></li>
+          <li>Create a new repository (e.g. <code>church-attendance</code>)</li>
+          <li>Upload <code>church_attendance.html</code> and rename it to <code>index.html</code></li>
+          <li>Go to Settings → Pages → set source to <em>main branch</em></li>
+          <li>Your URL will be: <code>https://yourusername.github.io/church-attendance</code></li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Option 3 — Same Wi-Fi network (church local network)</div>
+        <p style="font-size:14px;color:var(--tx2);margin-bottom:8px;">If your device and church members' phones are on the same Wi-Fi, you can share access without internet hosting.</p>
+        <ol style="font-size:14px;color:var(--tx2);line-height:2.2;padding-left:1.25rem;">
+          <li>Install <strong style="color:var(--tx);">Web Server for Chrome</strong> extension (or <strong>Servez</strong> app on Mac/Windows)</li>
+          <li>Point it to your <code>church_attendance.html</code> file</li>
+          <li>It gives you a local IP like <code>http://192.168.1.5:8080</code></li>
+          <li>Anyone on the same Wi-Fi can open that address on their phone</li>
+        </ol>
+        <div style="margin-top:8px;background:var(--amber-bg);border-radius:var(--rm);padding:10px 14px;font-size:13px;color:var(--amber-tx);">Only works while your computer is running and on the same network.</div>
+      </div>
+
+      <div class="card">
+        <div class="section-label">Option 4 — USB / Bluetooth file share</div>
+        <p style="font-size:14px;color:var(--tx2);">Send the <code>.html</code> file directly to another person via USB, AirDrop, or Bluetooth. They open it on their device. Note: each device stores data separately — use the backup/restore feature to sync.</p>
+      </div>
+
+      <div class="card" style="background:var(--bg2);">
+        <div class="section-label">About data storage</div>
+        <p style="font-size:14px;color:var(--tx2);line-height:1.8;">This app stores all data in the <strong style="color:var(--tx);">browser's localStorage</strong> on each device. This means:</p>
+        <ul style="font-size:14px;color:var(--tx2);line-height:2;padding-left:1.25rem;margin-top:8px;">
+          <li>Data is private and stays on your device</li>
+          <li>Different devices do NOT share data automatically</li>
+          <li>Use <strong style="color:var(--tx);">Data &amp; Backup → Download backup (JSON)</strong> regularly</li>
+          <li>To sync: export from one device, import on another</li>
+          <li>Clearing browser cache/cookies will delete all data — always keep a backup!</li>
+        </ul>
+      </div>
+    </div>
+
+<div id="modal-qr" style="display:none;" class="modal-bg">
+  <div class="modal">
+    <div class="modal-title" id="modal-qr-title">QR Code</div>
+    <div style="text-align:center;">
+      <div style="width:170px;height:170px;background:#fff;border:0.5px solid var(--bd);border-radius:var(--rm);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;"><canvas id="qr-canvas" width="154" height="154"></canvas></div>
+      <div id="modal-qr-id" style="font-size:12px;color:var(--tx2);margin-bottom:6px;"></div>
+      <div id="modal-qr-link" class="link-box"></div>
+      <div style="font-size:12px;color:var(--tx2);">This QR code does not expire.</div>
+    </div>
+    <div class="modal-actions"><button class="btn-secondary" onclick="closeModal('modal-qr')">Close</button></div>
+  </div>
+</div>
+<div id="modal-invite" style="display:none;" class="modal-bg">
+  <div class="modal">
+    <div class="modal-title">Invite link</div>
+    <div id="modal-invite-name" style="font-size:14px;color:var(--tx2);margin-bottom:8px;"></div>
+    <div id="modal-invite-link" class="link-box"></div>
+    <div style="font-size:13px;color:var(--tx2);">Share this link. Visitors who register via it will be linked to this member.</div>
+    <div class="modal-actions"><button class="btn-secondary" onclick="closeModal('modal-invite')">Close</button></div>
+  </div>
+</div>
+
+<script>
+let db={members:[],visitors:[],attendance:[]};
+let adminCreds={username:'admin',password:'church2024'};
+let memberTab='all';
+
+function save(){try{localStorage.setItem('church_db',JSON.stringify(db));localStorage.setItem('church_creds',JSON.stringify(adminCreds));}catch(e){}}
+function load(){try{const d=localStorage.getItem('church_db');if(d)db=JSON.parse(d);}catch(e){}try{const c=localStorage.getItem('church_creds');if(c)adminCreds=JSON.parse(c);}catch(e){}}
+
+function genId(prefix){const n=(prefix==='MBR'?db.members.length:db.visitors.length)+1;return prefix+'-'+String(n).padStart(3,'0');}
+function getInitials(f,l){return((f||'')[0]||'').toUpperCase()+((l||'')[0]||'').toUpperCase();}
+function avatarColor(d){return d==='Adult'?'av-blue':d==='Youth'?'av-green':d==='Cadets'?'av-amber':'av-coral';}
+function deptBadge(d){const c=d==='Adult'?'badge-adult':d==='Youth'?'badge-youth':d==='Cadets'?'badge-cadets':'badge-visitor';return`<span class="badge ${c}">${d||'Visitor'}</span>`;}
+function today(){return new Date().toISOString().split('T')[0];}
+function getAllPeople(){return[...db.members,...db.visitors];}
+function findPerson(id){return getAllPeople().find(p=>p.id===id);}
+function baseURL(){return window.location.origin+window.location.pathname;}
+function showMsg(id,msg,type='success'){const el=document.getElementById(id);if(!el)return;el.innerHTML=`<div class="${type}-msg">${msg}</div>`;setTimeout(()=>{el.innerHTML='';},5000);}
+
+/* VIEWS */
+function showView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v+'-view').classList.add('active');}
+function showLogin(){showView('login');}
+function adminLogout(){showView('login');}
+
+function gotoPublic(tab){
+  showView('public');
+  document.getElementById('pub-date').textContent=new Date().toLocaleDateString('en-PH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  setPubTab(tab||'register');
+}
+
+function doLogin(){
+  const u=document.getElementById('login-user').value.trim();
+  const p=document.getElementById('login-pass').value;
+  if(u===adminCreds.username&&p===adminCreds.password){
+    showView('admin');
+    document.getElementById('service-date').textContent=new Date().toLocaleDateString('en-PH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+    showPage('dashboard');
+    document.getElementById('login-pass').value='';
+    document.getElementById('login-msg').innerHTML='';
+  }else{
+    document.getElementById('login-msg').innerHTML='<div class="error-msg">Incorrect username or password.</div>';
+  }
+}
+
+/* ADMIN NAV */
+const PL={dashboard:'Dashboard',members:'Members',attendance:'Attendance Log',checkin:'Manual Check-in',qrcodes:'QR Codes',datatools:'Data & Backup',settings:'Settings',sharing:'How to Share'};
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>{if(b.textContent.trim()===PL[id])b.classList.add('active');});
+  if(id==='dashboard')renderDashboard();
+  if(id==='members')renderMemberList();
+  if(id==='attendance')renderAttendanceLog();
+  if(id==='checkin')renderCheckinList();
+  if(id==='qrcodes')renderQRCodes();
+  if(id==='datatools')renderDBSummary();
+}
+
+/* PUBLIC TABS */
+function setPubTab(tab){
+  document.querySelectorAll('.pub-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.pub-page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('ptab-'+tab).classList.add('active');
+  document.getElementById('pub-'+tab).classList.add('active');
+  if(tab==='visitor')populatePubInvitedBy();
+  if(tab==='checkin')renderPubList();
+}
+
+/* PUBLIC: MEMBER REG */
+function pubRegMember(){
+  const first=document.getElementById('pr-first').value.trim();
+  const middle=document.getElementById('pr-middle').value.trim();
+  const last=document.getElementById('pr-last').value.trim();
+  const dob=document.getElementById('pr-dob').value;
+  const dept=document.getElementById('pr-dept').value;
+  const phone=document.getElementById('pr-phone').value.trim();
+  const email=document.getElementById('pr-email').value.trim();
+  if(!first||!last||!dob||!dept){showMsg('pub-reg-msg','Please fill in all required fields (*)','error');return;}
+  const id=genId('MBR');
+  db.members.push({id,type:'member',first,middle,last,dob,dept,phone,email,registered:today()});
+  save();
+  document.getElementById('pub-reg-form').style.display='none';
+  document.getElementById('pub-reg-success').style.display='block';
+  document.getElementById('pub-reg-msg2').textContent=`Welcome, ${first} ${last}! Your member ID is ${id}. You're registered under the ${dept} department.`;
+}
+function resetPubReg(){
+  ['pr-first','pr-middle','pr-last','pr-dob','pr-phone','pr-email'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('pr-dept').value='';
+  document.getElementById('pub-reg-form').style.display='block';
+  document.getElementById('pub-reg-success').style.display='none';
+}
+
+/* PUBLIC: VISITOR REG */
+function populatePubInvitedBy(){
+  const sel=document.getElementById('pv-invited');
+  if(!sel)return;
+  sel.innerHTML='<option value="">— none / walk-in —</option>';
+  db.members.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=`${m.first} ${m.last} (${m.id})`;sel.appendChild(o);});
+  const inv=new URLSearchParams(window.location.search).get('invite');
+  if(inv){sel.value=inv;const el=document.getElementById('pub-vis-linked');el.style.display='block';el.textContent=`You were invited by member ${inv}.`;}
+}
+function pubRegVisitor(){
+  const first=document.getElementById('pv-first').value.trim();
+  const middle=document.getElementById('pv-middle').value.trim();
+  const last=document.getElementById('pv-last').value.trim();
+  const dob=document.getElementById('pv-dob').value;
+  const phone=document.getElementById('pv-phone').value.trim();
+  const email=document.getElementById('pv-email').value.trim();
+  const address=document.getElementById('pv-address').value.trim();
+  const invitedBy=document.getElementById('pv-invited').value;
+  if(!first||!last||!dob||!phone||!email||!address){showMsg('pub-vis-msg','Please fill in all required fields (*)','error');return;}
+  const id=genId('VIS');
+  db.visitors.push({id,type:'visitor',first,middle,last,dob,phone,email,address,invitedBy,registered:today()});
+  save();
+  const invName=invitedBy?db.members.find(m=>m.id===invitedBy):null;
+  document.getElementById('pub-vis-form').style.display='none';
+  document.getElementById('pub-vis-success').style.display='block';
+  document.getElementById('pub-vis-msg2').textContent=`Welcome, ${first} ${last}! Your visitor ID is ${id}.${invName?' Invited by '+invName.first+' '+invName.last+'.':''}`;
+}
+function resetPubVis(){
+  ['pv-first','pv-middle','pv-last','pv-dob','pv-phone','pv-email','pv-address'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('pv-invited').value='';
+  document.getElementById('pub-vis-form').style.display='block';
+  document.getElementById('pub-vis-success').style.display='none';
+}
+
+/* PUBLIC: CHECK-IN */
+function pubCheckIn(){
+  const id=document.getElementById('pub-qr-input').value.trim().toUpperCase();
+  if(!id)return;
+  doPubCheckIn(id);
+  document.getElementById('pub-qr-input').value='';
+}
+function doPubCheckIn(id){
+  const p=findPerson(id);
+  if(!p){showMsg('pub-ci-msg',`No record found for ID: ${id}`,'error');return;}
+  const t=today();
+  const already=db.attendance.find(a=>a.personId===id&&a.date===t);
+  if(already){showMsg('pub-ci-msg',`${p.first} ${p.last} — already checked in today ✓`,'success');return;}
+  db.attendance.push({personId:id,date:t,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),type:p.type});
+  save();
+  showMsg('pub-ci-msg',`Welcome, <strong>${p.first} ${p.last}</strong>! Check-in recorded.`);
+  renderPubList();
+}
+function renderPubList(){
+  const q=(document.getElementById('pub-search')||{}).value?.toLowerCase()||'';
+  const all=getAllPeople().filter(p=>{const n=`${p.first} ${p.middle||''} ${p.last}`.toLowerCase();return!q||n.includes(q)||p.id.toLowerCase().includes(q);});
+  const list=document.getElementById('pub-checkin-list');
+  if(!list)return;
+  if(!all.length&&q){list.innerHTML='<div style="color:var(--tx2);font-size:14px;padding:1rem;">No results.</div>';return;}
+  if(!all.length){list.innerHTML='';return;}
+  const t=today();
+  list.innerHTML=all.slice(0,25).map(p=>{
+    const checked=db.attendance.find(a=>a.personId===p.id&&a.date===t);
+    const av=p.type==='visitor'?'av-coral':avatarColor(p.dept);
+    return`<div class="member-row"><div class="avatar ${av}">${getInitials(p.first,p.last)}</div><div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:500;color:var(--tx);">${p.first} ${p.last}</div><div style="font-size:12px;color:var(--tx2);">${p.id} · ${p.type==='visitor'?'Visitor':p.dept}</div></div><div>${checked?'<span class="badge badge-present">Checked in ✓</span>':`<button class="btn-primary" style="padding:6px 14px;font-size:13px;" onclick="doPubCheckIn('${p.id}')">Check in</button>`}</div></div>`;
+  }).join('');
+}
+
+/* ADMIN CHECK-IN */
+function checkInByQR(){const id=document.getElementById('qr-input').value.trim().toUpperCase();if(!id)return;doAdminCheckIn(id);document.getElementById('qr-input').value='';}
+function doAdminCheckIn(id){
+  const p=findPerson(id);
+  if(!p){showMsg('checkin-msg',`No record found for ID: ${id}`,'error');return;}
+  const t=today();
+  if(db.attendance.find(a=>a.personId===id&&a.date===t)){showMsg('checkin-msg',`${p.first} ${p.last} already checked in today.`,'error');return;}
+  db.attendance.push({personId:id,date:t,time:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),type:p.type});
+  save();showMsg('checkin-msg',`Checked in: <strong>${p.first} ${p.last}</strong> (${id})`);renderDashboard();renderCheckinList();
+}
+function renderCheckinList(){
+  const q=(document.getElementById('checkin-search')||{}).value?.toLowerCase()||'';
+  const all=getAllPeople().filter(p=>{const n=`${p.first} ${p.middle||''} ${p.last}`.toLowerCase();return!q||n.includes(q)||p.id.toLowerCase().includes(q);});
+  const list=document.getElementById('checkin-list');if(!list)return;
+  const t=today();
+  if(!all.length){list.innerHTML='<div style="color:var(--tx2);font-size:14px;padding:1rem;">No results.</div>';return;}
+  list.innerHTML=all.map(p=>{const checked=db.attendance.find(a=>a.personId===p.id&&a.date===t);const av=p.type==='visitor'?'av-coral':avatarColor(p.dept);return`<div class="member-row"><div class="avatar ${av}">${getInitials(p.first,p.last)}</div><div style="flex:1;min-width:0;"><div style="font-size:14px;font-weight:500;color:var(--tx);">${p.first} ${p.last}</div><div style="font-size:12px;color:var(--tx2);">${p.id}</div></div><div>${checked?'<span class="badge badge-present">Checked in</span>':`<button class="btn-primary" style="padding:6px 14px;font-size:13px;" onclick="doAdminCheckIn('${p.id}')">Check in</button>`}</div></div>`;}).join('');
+}
+
+/* ADMIN MEMBERS */
+function renderMemberList(){
+  const q=(document.getElementById('member-search')||{}).value?.toLowerCase()||'';
+  let all=getAllPeople();
+  if(memberTab==='member')all=db.members;
+  if(memberTab==='visitor')all=db.visitors;
+  if(q)all=all.filter(p=>{const s=`${p.first} ${p.middle||''} ${p.last} ${p.email||''} ${p.phone||''}`.toLowerCase();return s.includes(q)||p.id.toLowerCase().includes(q);});
+  const list=document.getElementById('member-list');if(!list)return;
+  if(!all.length){list.innerHTML='<div style="color:var(--tx2);font-size:14px;padding:1rem;">No records found.</div>';return;}
+  const t=today();
+  list.innerHTML=all.map(p=>{
+    const name=`${p.first}${p.middle?' '+p.middle:''} ${p.last}`;
+    const av=p.type==='visitor'?'av-coral':avatarColor(p.dept);
+    const invBy=p.invitedBy?db.members.find(m=>m.id===p.invitedBy):null;
+    const todayIn=db.attendance.find(a=>a.personId===p.id&&a.date===t);
+    return`<div class="card"><div style="display:flex;align-items:center;gap:12px;"><div class="avatar ${av}" style="width:44px;height:44px;font-size:15px;">${getInitials(p.first,p.last)}</div><div style="flex:1;min-width:0;"><div style="font-size:15px;font-weight:500;color:var(--tx);">${name}</div><div style="font-size:12px;color:var(--tx2);">${p.id} · DOB: ${p.dob} · Registered: ${p.registered}</div>${invBy?`<div style="font-size:11px;color:var(--tx2);">Invited by: ${invBy.first} ${invBy.last}</div>`:''}</div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;">${p.type==='member'?deptBadge(p.dept):'<span class="badge badge-visitor">Visitor</span>'}${todayIn?'<span class="badge badge-present">Today</span>':''}</div></div><div style="margin-top:8px;font-size:12px;color:var(--tx2);display:flex;gap:16px;flex-wrap:wrap;">${p.phone?`<span>${p.phone}</span>`:''}${p.email?`<span>${p.email}</span>`:''}${p.address?`<span>${p.address}</span>`:''}</div><div style="display:flex;gap:6px;margin-top:10px;padding-top:10px;border-top:0.5px solid var(--bd);flex-wrap:wrap;"><button class="btn-secondary btn-sm" onclick="showPersonQR('${p.id}')">Show QR</button>${p.type==='member'?`<button class="btn-secondary btn-sm" onclick="showInviteLink('${p.id}')">Invite link</button>`:''}<button class="btn-danger btn-sm" onclick="deletePerson('${p.id}')">Delete</button></div></div>`;
+  }).join('');
+}
+function setMemberTab(tab){memberTab=tab;document.querySelectorAll('[id^=tab-]').forEach(t=>t.classList.remove('active'));document.getElementById('tab-'+tab).classList.add('active');renderMemberList();}
+function deletePerson(id){if(!confirm('Delete this record?'))return;db.members=db.members.filter(m=>m.id!==id);db.visitors=db.visitors.filter(v=>v.id!==id);db.attendance=db.attendance.filter(a=>a.personId!==id);save();renderMemberList();renderDashboard();}
+
+/* DASHBOARD */
+function renderDashboard(){
+  const t=today(),ta=db.attendance.filter(a=>a.date===t);
+  const sg=document.getElementById('stats-grid');
+  if(sg)sg.innerHTML=`<div class="stat-card"><div class="stat-label">Members</div><div class="stat-value">${db.members.length}</div></div><div class="stat-card"><div class="stat-label">Visitors</div><div class="stat-value">${db.visitors.length}</div></div><div class="stat-card"><div class="stat-label">Present today</div><div class="stat-value" style="color:var(--green);">${ta.length}</div></div><div class="stat-card"><div class="stat-label">Total services</div><div class="stat-value">${[...new Set(db.attendance.map(a=>a.date))].length}</div></div>`;
+  const tl=document.getElementById('today-log');if(!tl)return;
+  if(!ta.length){tl.innerHTML='<div style="color:var(--tx2);font-size:14px;text-align:center;padding:2rem;">No check-ins yet today.</div>';return;}
+  tl.innerHTML=ta.map(a=>{const p=findPerson(a.personId);if(!p)return'';return`<div class="log-row"><div>${p.first} ${p.last} <span style="font-size:12px;color:var(--tx2);">${a.personId}</span></div><div style="display:flex;gap:6px;align-items:center;">${p.type==='visitor'?'<span class="badge badge-visitor">Visitor</span>':deptBadge(p.dept)}<span style="font-size:12px;color:var(--tx2);">${a.time}</span></div></div>`;}).join('');
+}
+
+/* ATTENDANCE LOG */
+function renderAttendanceLog(){
+  const el=document.getElementById('att-log-list');if(!el)return;
+  const byDate={};db.attendance.forEach(a=>{if(!byDate[a.date])byDate[a.date]=[];byDate[a.date].push(a);});
+  const dates=Object.keys(byDate).sort().reverse();
+  if(!dates.length){el.innerHTML='<div style="color:var(--tx2);font-size:14px;padding:1rem;">No records yet.</div>';return;}
+  el.innerHTML=dates.map(date=>{const r=byDate[date];return`<div class="card"><div style="font-size:14px;font-weight:500;margin-bottom:8px;color:var(--tx);">${date} <span style="font-size:13px;color:var(--tx2);font-weight:400;">(${r.length} present)</span></div>${r.map(a=>{const p=findPerson(a.personId);if(!p)return'';return`<div class="log-row"><div>${p.first} ${p.last} <span style="font-size:12px;color:var(--tx2);">${a.personId}</span></div><div style="display:flex;gap:6px;">${p.type==='visitor'?'<span class="badge badge-visitor">Visitor</span>':deptBadge(p.dept)}<span style="font-size:12px;color:var(--tx2);">${a.time}</span></div></div>`;}).join('')}</div>`;}).join('');
+}
+
+/* QR CODES PAGE */
+function renderQRCodes(){
+  const grid=document.getElementById('qr-grid');if(!grid)return;
+  const pages=[
+    {id:'qrc-reg',title:'Member Registration',sub:'Scan to register as a church member',param:'register'},
+    {id:'qrc-vis',title:'Visitor Registration',sub:'Scan to register as a visitor',param:'visitor'},
+    {id:'qrc-att',title:"Attendance Check-in",sub:"Scan to check in for today's service",param:'checkin'}
+  ];
+  grid.innerHTML=pages.map(p=>`
+    <div class="qr-card">
+      <div class="qr-canvas-box"><canvas id="${p.id}" width="160" height="160"></canvas></div>
+      <div style="font-size:15px;font-weight:500;color:var(--tx);margin-bottom:4px;">${p.title}</div>
+      <div style="font-size:12px;color:var(--tx2);margin-bottom:1rem;">${p.sub}</div>
+      <div class="link-box" style="font-size:11px;">${baseURL()}?page=${p.param}</div>
+      <div style="display:flex;gap:6px;justify-content:center;margin-top:8px;flex-wrap:wrap;">
+        <button class="btn-secondary btn-sm" onclick="printQR('${p.id}','${p.title}','${p.param}')">Print / save</button>
+        <button class="btn-secondary btn-sm" onclick="copyURL('${p.param}')">Copy link</button>
+      </div>
+    </div>`).join('');
+  requestAnimationFrame(()=>{
+    pages.forEach(p=>{
+      const canvas=document.getElementById(p.id);
+      if(canvas) drawQR(canvas,baseURL()+'?page='+p.param,160);
+    });
+  });
+}
+
+function printQR(cid,title,param){
+  const canvas=document.getElementById(cid);if(!canvas)return;
+  drawQR(canvas,baseURL()+'?page='+(param||''),260);
+  setTimeout(()=>{
+    const dataURL=canvas.toDataURL('image/png');
+    const w=window.open('','_blank');
+    const url=baseURL()+'?page='+(param||'');
+    w.document.write('<!DOCTYPE html><html><head><title>'+title+'<\/title><style>body{font-family:sans-serif;text-align:center;padding:2rem;background:#fff;}img{display:block;margin:0 auto 1rem;border:1px solid #eee;}h2{font-size:22px;margin-bottom:8px;}p{color:#555;font-size:14px;}code{font-size:11px;color:#888;word-break:break-all;}@media print{button{display:none;}}<\/style><\/head><body><img src="'+dataURL+'" width="260"><h2>'+title+'<\/h2><p>Scan this QR code with your phone to open the form.<\/p><code>'+url+'<\/code><br><br><button onclick="window.print()" style="padding:8px 20px;font-size:14px;cursor:pointer;">Print<\/button><\/body><\/html>');
+    w.document.close();
+  },100);
+}
+function copyURL(param){
+  const url=baseURL()+'?page='+param;
+  if(navigator.clipboard){navigator.clipboard.writeText(url).then(()=>showMsg('checkin-msg','Link copied to clipboard!'));}
+  else{prompt('Copy this link:',url);}
+}
+
+
+function showPersonQR(id){
+  const p=findPerson(id);if(!p)return;
+  document.getElementById('modal-qr-title').textContent=`QR Code — ${p.first} ${p.last}`;
+  document.getElementById('modal-qr-id').textContent=`ID: ${id}`;
+  const link=baseURL()+'?checkin='+id;
+  document.getElementById('modal-qr-link').textContent=link;
+  drawQR(document.getElementById('qr-canvas').getContext('2d'),id,154);
+  document.getElementById('modal-qr').style.display='flex';
+}
+function showInviteLink(mid){
+  const m=db.members.find(x=>x.id===mid);if(!m)return;
+  document.getElementById('modal-invite-name').textContent=`${m.first} ${m.last} (${m.id})`;
+  document.getElementById('modal-invite-link').textContent=baseURL()+'?invite='+mid;
+  document.getElementById('modal-invite').style.display='flex';
+}
+function closeModal(id){document.getElementById(id).style.display='none';}
+
+/* QR DRAW — real scannable QR codes */
+function drawQR(canvasEl,data,size){
+  try{
+    // Use qrcode-generator library (loaded from CDN)
+    const typeNumber=0; // auto
+    const errorCorrectLevel='M';
+    const qr=qrcode(typeNumber,errorCorrectLevel);
+    qr.addData(String(data));
+    qr.make();
+    const canvas=(canvasEl.tagName==='CANVAS')?canvasEl:canvasEl.canvas;
+    canvas.width=size;
+    canvas.height=size;
+    const ctx=canvas.getContext('2d');
+    const count=qr.getModuleCount();
+    const cellSize=Math.floor(size/count);
+    const offset=Math.floor((size-cellSize*count)/2);
+    ctx.fillStyle='#ffffff';
+    ctx.fillRect(0,0,size,size);
+    ctx.fillStyle='#000000';
+    for(let row=0;row<count;row++){
+      for(let col=0;col<count;col++){
+        if(qr.isDark(row,col)){
+          ctx.fillRect(offset+col*cellSize,offset+row*cellSize,cellSize,cellSize);
+        }
+      }
+    }
+  }catch(err){
+    console.error('QR generation failed:',err);
+    // Fallback: show text in canvas
+    try{
+      const canvas=(canvasEl.tagName==='CANVAS')?canvasEl:canvasEl.canvas;
+      const ctx=canvas.getContext('2d');
+      ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);
+      ctx.fillStyle='#333';ctx.font='11px sans-serif';ctx.textAlign='center';
+      ctx.fillText('QR unavailable',size/2,size/2);
+      ctx.fillText('(offline mode)',size/2,size/2+16);
+    }catch(e2){}
+  }
+}
+
+/* DATA TOOLS */
+function renderDBSummary(){const el=document.getElementById('db-summary');if(!el)return;const d=[...new Set(db.attendance.map(a=>a.date))];el.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div>Members: <strong style="color:var(--tx);">${db.members.length}</strong></div><div>Visitors: <strong style="color:var(--tx);">${db.visitors.length}</strong></div><div>Attendance records: <strong style="color:var(--tx);">${db.attendance.length}</strong></div><div>Services recorded: <strong style="color:var(--tx);">${d.length}</strong></div></div>`;}
+function exportJSON(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.download=`church-backup-${today()}.json`;a.click();}
+function exportCSV(type){
+  let rows=[],fn='';
+  if(type==='members'){fn=`church-members-${today()}.csv`;rows=[['ID','First','Middle','Last','DOB','Department','Phone','Email','Registered']];db.members.forEach(m=>rows.push([m.id,m.first,m.middle||'',m.last,m.dob,m.dept,m.phone||'',m.email||'',m.registered]));}
+  else if(type==='visitors'){fn=`church-visitors-${today()}.csv`;rows=[['ID','First','Middle','Last','DOB','Phone','Email','Address','Invited By','Registered']];db.visitors.forEach(v=>{const inv=v.invitedBy?db.members.find(m=>m.id===v.invitedBy):null;rows.push([v.id,v.first,v.middle||'',v.last,v.dob,v.phone,v.email,v.address,inv?`${inv.first} ${inv.last}`:'',v.registered]);});}
+  else if(type==='attendance'){fn=`church-attendance-${today()}.csv`;rows=[['Date','Time','ID','Full Name','Type','Department']];db.attendance.forEach(a=>{const p=findPerson(a.personId);if(!p)return;rows.push([a.date,a.time,a.personId,`${p.first} ${p.last}`,p.type,p.dept||'Visitor']);});}
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=fn;a.click();
+}
+function importJSON(){
+  const file=document.getElementById('import-file').files[0];if(!file){showMsg('import-msg','Please select a JSON backup file.','error');return;}
+  const reader=new FileReader();
+  reader.onload=function(e){try{const p=JSON.parse(e.target.result);if(!p.members||!p.visitors||!p.attendance)throw 0;if(!confirm(`Replace all data with:\n• ${p.members.length} members\n• ${p.visitors.length} visitors\n• ${p.attendance.length} attendance records?`))return;db=p;save();renderDashboard();renderDBSummary();showMsg('import-msg',`Restored: ${db.members.length} members, ${db.visitors.length} visitors, ${db.attendance.length} records.`);document.getElementById('import-file').value='';}catch(e){showMsg('import-msg','Invalid backup file.','error');}};
+  reader.readAsText(file);
+}
+function clearAllData(){if(!confirm('Delete ALL data? This cannot be undone.'))return;if(!confirm('Final confirmation — permanently delete everything?'))return;db={members:[],visitors:[],attendance:[]};save();renderDashboard();renderDBSummary();showMsg('import-msg','All data deleted.','error');}
+
+/* SETTINGS */
+function changePassword(){
+  const cur=document.getElementById('s-cur').value,nw=document.getElementById('s-new').value,conf=document.getElementById('s-confirm').value;
+  if(cur!==adminCreds.password){showMsg('settings-msg','Current password incorrect.','error');return;}
+  if(nw.length<6){showMsg('settings-msg','New password must be at least 6 characters.','error');return;}
+  if(nw!==conf){showMsg('settings-msg','New passwords do not match.','error');return;}
+  adminCreds.password=nw;save();['s-cur','s-new','s-confirm'].forEach(i=>document.getElementById(i).value='');showMsg('settings-msg','Password updated.');
+}
+function changeUsername(){
+  const pw=document.getElementById('s-upw').value,un=document.getElementById('s-uname').value.trim();
+  if(pw!==adminCreds.password){showMsg('settings-user-msg','Password incorrect.','error');return;}
+  if(!un){showMsg('settings-user-msg','Username cannot be empty.','error');return;}
+  adminCreds.username=un;save();['s-upw','s-uname'].forEach(i=>document.getElementById(i).value='');showMsg('settings-user-msg',`Username updated to "${un}".`);
+}
+
+/* INIT */
+load();
+const P=new URLSearchParams(window.location.search);
+const pg=P.get('page'),ci=P.get('checkin'),inv=P.get('invite');
+if(pg||ci||inv){
+  gotoPublic(pg||'checkin');
+  if(ci){document.getElementById('pub-qr-input').value=ci;setTimeout(()=>doPubCheckIn(ci),200);}
+  if(inv){setPubTab('visitor');setTimeout(populatePubInvitedBy,100);}
+}else{
+  showLogin();
+}
+</script>
+</body>
+</html>
